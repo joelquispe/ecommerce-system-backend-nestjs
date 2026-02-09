@@ -12,6 +12,8 @@ import { AddressesModule } from './modules/addresses/addresses.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { AttributesModule } from './modules/attributes/attributes.module';
 import { ProductsModule } from './modules/products/products.module';
+import { SubscriptionPlansModule } from './modules/subscription-plans/subscription-plans.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
 @Module({
@@ -47,6 +49,8 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
     CategoriesModule,
     AttributesModule,
     ProductsModule,
+    SubscriptionPlansModule,
+    SubscriptionsModule,
   ],
   controllers: [AppController],
   providers: [
