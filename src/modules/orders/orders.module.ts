@@ -7,6 +7,7 @@ import { OrderItem } from './entities/order-item.entity';
 import { CartsModule } from '../carts/carts.module';
 import { AddressesModule } from '../addresses/addresses.module';
 import { ProductsModule } from '../products/products.module';
+import { CouponsModule } from '../coupons/coupons.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { ProductsModule } from '../products/products.module';
     CartsModule,
     AddressesModule,
     ProductsModule,
+    CouponsModule,
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

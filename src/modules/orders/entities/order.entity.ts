@@ -41,6 +41,9 @@ export class Order {
   @Column({ type: 'decimal', precision: 10, scale: 2 })
   total: number;
 
+  @Column({ name: 'coupon_id', type: 'bigint', nullable: true })
+  couponId: number | null;
+
   @Column({
     type: 'enum',
     enum: OrderStatus,

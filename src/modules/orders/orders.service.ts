@@ -10,6 +10,7 @@ import { ExceptionReciclable } from '../../core/exceptions/exception-reciclable'
 import { CartsService } from '../carts/carts.service';
 import { AddressesService } from '../addresses/addresses.service';
 import { ProductVariantsService } from '../products/product-variants.service';
+import { CouponsService } from '../coupons/coupons.service';
 
 @Injectable()
 export class OrdersService {
@@ -21,6 +22,7 @@ export class OrdersService {
     private readonly cartsService: CartsService,
     private readonly addressesService: AddressesService,
     private readonly productVariantsService: ProductVariantsService,
+    private readonly couponsService: CouponsService,
   ) {}
 
   async checkout(userId: number, dto: CheckoutDto): Promise<Order> {
@@ -55,10 +57,20 @@ export class OrdersService {
       });
     }
 
+    let couponId: number | null = null;
+    if (dto.couponCode) {
+      const { discount, finalAmount } =
+        await this.couponsService.calculateDiscount(dto.couponCode, total);
+      total = finalAmount;
+      const coupon = await this.couponsService.findByCode(dto.couponCode);
+      if (coupon) couponId = coupon.id;
+    }
+
     const order = this.orderRepository.create({
       userId,
       addressId: dto.addressId,
       total,
+      couponId,
       status: OrderStatus.PENDING,
     });
     const savedOrder = await this.orderRepository.save(order);

@@ -16,6 +16,8 @@ import { SubscriptionPlansModule } from './modules/subscription-plans/subscripti
 import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
 import { CartsModule } from './modules/carts/carts.module';
 import { OrdersModule } from './modules/orders/orders.module';
+import { PaymentsModule } from './modules/payments/payments.module';
+import { CouponsModule } from './modules/coupons/coupons.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
 @Module({
@@ -55,6 +57,8 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
     SubscriptionsModule,
     CartsModule,
     OrdersModule,
+    PaymentsModule,
+    CouponsModule,
   ],
   controllers: [AppController],
   providers: [
