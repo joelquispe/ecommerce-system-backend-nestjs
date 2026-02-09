@@ -30,7 +30,7 @@ export class ProductsService {
     const where = activeOnly ? { isActive: true } : {};
     return this.productRepository.find({
       where,
-      relations: ['category'],
+      relations: ['category', 'variants', 'images'],
       order: { id: 'ASC' },
     });
   }
@@ -40,7 +40,7 @@ export class ProductsService {
     if (activeOnly) where.isActive = true;
     return this.productRepository.find({
       where,
-      relations: ['category'],
+      relations: ['category', 'variants', 'images'],
       order: { id: 'ASC' },
     });
   }
@@ -48,7 +48,7 @@ export class ProductsService {
   async findOne(id: number): Promise<Product> {
     const product = await this.productRepository.findOne({
       where: { id },
-      relations: ['category'],
+      relations: ['category', 'variants', 'images'],
     });
     if (!product) {
       throw new ExceptionReciclable('Product not found', HttpStatus.NOT_FOUND);

@@ -4,10 +4,13 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity';
+import { ProductVariant } from './product-variant.entity';
+import { ProductImage } from './product-image.entity';
 
 export enum ProductType {
   SIMPLE = 'SIMPLE',
@@ -48,4 +51,10 @@ export class Product {
 
   @UpdateDateColumn({ type: 'timestamp', name: 'updated_at' })
   updatedAt: Date;
+
+  @OneToMany(() => ProductVariant, (v) => v.product)
+  variants: ProductVariant[];
+
+  @OneToMany(() => ProductImage, (img) => img.product)
+  images: ProductImage[];
 }
