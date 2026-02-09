@@ -77,6 +77,26 @@ export class ProductVariantsService {
     return variant;
   }
 
+  async updateStock(variantId: number, delta: number): Promise<ProductVariant> {
+    const variant = await this.findVariantById(variantId);
+    variant.stock = Math.max(0, variant.stock + delta);
+    return this.variantRepository.save(variant);
+  }
+
+  async findVariantById(id: number): Promise<ProductVariant> {
+    const variant = await this.variantRepository.findOne({
+      where: { id },
+      relations: ['product'],
+    });
+    if (!variant) {
+      throw new ExceptionReciclable(
+        'Product variant not found',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+    return variant;
+  }
+
   async findBySku(sku: string): Promise<ProductVariant | null> {
     return this.variantRepository.findOne({
       where: { sku },
