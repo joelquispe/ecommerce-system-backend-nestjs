@@ -20,6 +20,7 @@ import {
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { CreateProductWithVariantsDto } from './dto/create-product-with-variants.dto';
+import { CreateProductWithPlansDto } from './dto/create-product-with-plans.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -35,25 +36,41 @@ export class ProductsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create product (Admin only)' })
+  @ApiOperation({
+    summary:
+      'Create product (Admin only). Use type query: SIMPLE, VARIANT, SUBSCRIPTION',
+  })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    enum: ['SIMPLE', 'VARIANT', 'SUBSCRIPTION'],
+    description:
+      'SIMPLE=basic product, VARIANT=product+variants, SUBSCRIPTION=product+plans',
+  })
   @ApiResponse({ status: 201, description: 'Product created successfully' })
   @ApiResponse({ status: 400, description: 'Validation error' })
   @ApiResponse({ status: 404, description: 'Category not found' })
-  create(@Body() createProductDto: CreateProductDto) {
-    return this.productsService.create(createProductDto);
-  }
-
-  @Post('with-variants')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create product with variants in one request (Admin only)' })
-  @ApiResponse({ status: 201, description: 'Product and variants created successfully' })
-  @ApiResponse({ status: 400, description: 'Validation error' })
-  @ApiResponse({ status: 404, description: 'Category not found' })
   @ApiResponse({ status: 409, description: 'SKU already exists' })
-  createWithVariants(@Body() dto: CreateProductWithVariantsDto) {
-    return this.productsService.createWithVariants(dto);
+  create(
+    @Body()
+    body:
+      | CreateProductDto
+      | CreateProductWithVariantsDto
+      | CreateProductWithPlansDto,
+    @Query('type') type?: string,
+  ) {
+    const normalizedType = type?.toUpperCase();
+    if (normalizedType === 'VARIANT') {
+      return this.productsService.createWithVariants(
+        body as CreateProductWithVariantsDto,
+      );
+    }
+    if (normalizedType === 'SUBSCRIPTION') {
+      return this.productsService.createWithPlans(
+        body as CreateProductWithPlansDto,
+      );
+    }
+    return this.productsService.create(body as CreateProductDto);
   }
 
   @Get()

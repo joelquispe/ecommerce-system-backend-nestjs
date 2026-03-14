@@ -11,6 +11,7 @@ import {
 import { Category } from '../../categories/entities/category.entity';
 import { ProductVariant } from './product-variant.entity';
 import { ProductImage } from './product-image.entity';
+import { SubscriptionPlan } from '../../subscription-plans/entities/subscription-plan.entity';
 
 export enum ProductType {
   SIMPLE = 'SIMPLE',
@@ -57,4 +58,7 @@ export class Product {
 
   @OneToMany(() => ProductImage, (img) => img.product)
   images: ProductImage[];
+
+  @OneToMany(() => SubscriptionPlan, (plan) => plan.product)
+  subscriptionPlans?: SubscriptionPlan[];
 }

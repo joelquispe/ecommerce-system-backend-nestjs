@@ -10,6 +10,7 @@ import { Product } from './entities/product.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { VariantAttributeValue } from './entities/variant-attribute-value.entity';
 import { ProductImage } from './entities/product-image.entity';
+import { SubscriptionPlan } from '../subscription-plans/entities/subscription-plan.entity';
 import { CategoriesModule } from '../categories/categories.module';
 import { AttributesModule } from '../attributes/attributes.module';
 
@@ -20,6 +21,7 @@ import { AttributesModule } from '../attributes/attributes.module';
       ProductVariant,
       VariantAttributeValue,
       ProductImage,
+      SubscriptionPlan,
     ]),
     CategoriesModule,
     AttributesModule,

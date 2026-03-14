@@ -7,8 +7,10 @@ import { ProductVariant } from './entities/product-variant.entity';
 import { VariantAttributeValue } from './entities/variant-attribute-value.entity';
 import { CreateProductDto } from './dto/create-product.dto';
 import { CreateProductWithVariantsDto } from './dto/create-product-with-variants.dto';
+import { CreateProductWithPlansDto } from './dto/create-product-with-plans.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ExceptionReciclable } from '../../core/exceptions/exception-reciclable';
+import { SubscriptionPlan } from '../subscription-plans/entities/subscription-plan.entity';
 import { CategoriesService } from '../categories/categories.service';
 import { AttributesService } from '../attributes/attributes.service';
 
@@ -21,6 +23,8 @@ export class ProductsService {
     private readonly variantRepository: Repository<ProductVariant>,
     @InjectRepository(VariantAttributeValue)
     private readonly vavRepository: Repository<VariantAttributeValue>,
+    @InjectRepository(SubscriptionPlan)
+    private readonly planRepository: Repository<SubscriptionPlan>,
     private readonly categoriesService: CategoriesService,
     private readonly attributesService: AttributesService,
   ) {}
@@ -99,11 +103,43 @@ export class ProductsService {
     return this.findOne(savedProduct.id);
   }
 
+  async createWithPlans(dto: CreateProductWithPlansDto): Promise<Product> {
+    if (!dto.plans?.length) {
+      throw new ExceptionReciclable(
+        'At least one subscription plan is required',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    await this.categoriesService.findOne(dto.categoryId);
+
+    const product = this.productRepository.create({
+      categoryId: dto.categoryId,
+      name: dto.name,
+      description: dto.description ?? null,
+      type: ProductType.SUBSCRIPTION,
+      isActive: dto.isActive ?? true,
+    });
+    const savedProduct = await this.productRepository.save(product);
+
+    for (const p of dto.plans) {
+      const plan = this.planRepository.create({
+        productId: savedProduct.id,
+        name: p.name,
+        price: p.price,
+        interval: p.interval,
+        duration: p.duration,
+      });
+      await this.planRepository.save(plan);
+    }
+
+    return this.findOne(savedProduct.id);
+  }
+
   async findAll(activeOnly = false): Promise<Product[]> {
     const where = activeOnly ? { isActive: true } : {};
     return this.productRepository.find({
       where,
-      relations: ['category', 'variants', 'images'],
+      relations: ['category', 'variants', 'images', 'subscriptionPlans'],
       order: { id: 'ASC' },
     });
   }
@@ -113,7 +149,7 @@ export class ProductsService {
     if (activeOnly) where.isActive = true;
     return this.productRepository.find({
       where,
-      relations: ['category', 'variants', 'images'],
+      relations: ['category', 'variants', 'images', 'subscriptionPlans'],
       order: { id: 'ASC' },
     });
   }
@@ -121,7 +157,7 @@ export class ProductsService {
   async findOne(id: number): Promise<Product> {
     const product = await this.productRepository.findOne({
       where: { id },
-      relations: ['category', 'variants', 'images'],
+      relations: ['category', 'variants', 'images', 'subscriptionPlans'],
     });
     if (!product) {
       throw new ExceptionReciclable('Product not found', HttpStatus.NOT_FOUND);
