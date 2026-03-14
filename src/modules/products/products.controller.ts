@@ -19,6 +19,7 @@ import {
 } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
+import { CreateProductWithVariantsDto } from './dto/create-product-with-variants.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -40,6 +41,19 @@ export class ProductsController {
   @ApiResponse({ status: 404, description: 'Category not found' })
   create(@Body() createProductDto: CreateProductDto) {
     return this.productsService.create(createProductDto);
+  }
+
+  @Post('with-variants')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create product with variants in one request (Admin only)' })
+  @ApiResponse({ status: 201, description: 'Product and variants created successfully' })
+  @ApiResponse({ status: 400, description: 'Validation error' })
+  @ApiResponse({ status: 404, description: 'Category not found' })
+  @ApiResponse({ status: 409, description: 'SKU already exists' })
+  createWithVariants(@Body() dto: CreateProductWithVariantsDto) {
+    return this.productsService.createWithVariants(dto);
   }
 
   @Get()

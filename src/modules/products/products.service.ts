@@ -3,17 +3,26 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HttpStatus } from '@nestjs/common';
 import { Product, ProductType } from './entities/product.entity';
+import { ProductVariant } from './entities/product-variant.entity';
+import { VariantAttributeValue } from './entities/variant-attribute-value.entity';
 import { CreateProductDto } from './dto/create-product.dto';
+import { CreateProductWithVariantsDto } from './dto/create-product-with-variants.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { ExceptionReciclable } from '../../core/exceptions/exception-reciclable';
 import { CategoriesService } from '../categories/categories.service';
+import { AttributesService } from '../attributes/attributes.service';
 
 @Injectable()
 export class ProductsService {
   constructor(
     @InjectRepository(Product)
     private readonly productRepository: Repository<Product>,
+    @InjectRepository(ProductVariant)
+    private readonly variantRepository: Repository<ProductVariant>,
+    @InjectRepository(VariantAttributeValue)
+    private readonly vavRepository: Repository<VariantAttributeValue>,
     private readonly categoriesService: CategoriesService,
+    private readonly attributesService: AttributesService,
   ) {}
 
   async create(createProductDto: CreateProductDto): Promise<Product> {
@@ -24,6 +33,70 @@ export class ProductsService {
       isActive: createProductDto.isActive ?? true,
     });
     return this.productRepository.save(product);
+  }
+
+  async createWithVariants(
+    dto: CreateProductWithVariantsDto,
+  ): Promise<Product> {
+    if (!dto.variants?.length) {
+      throw new ExceptionReciclable(
+        'At least one variant is required',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    await this.categoriesService.findOne(dto.categoryId);
+
+    const skuSet = new Set<string>();
+    for (const v of dto.variants) {
+      if (skuSet.has(v.sku)) {
+        throw new ExceptionReciclable(
+          `Duplicate SKU '${v.sku}' in variants`,
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      skuSet.add(v.sku);
+      const existingSku = await this.variantRepository.findOne({
+        where: { sku: v.sku },
+      });
+      if (existingSku) {
+        throw new ExceptionReciclable(
+          `SKU '${v.sku}' already exists`,
+          HttpStatus.CONFLICT,
+        );
+      }
+    }
+
+    const product = this.productRepository.create({
+      categoryId: dto.categoryId,
+      name: dto.name,
+      description: dto.description ?? null,
+      type: dto.type ?? ProductType.VARIANT,
+      isActive: dto.isActive ?? true,
+    });
+    const savedProduct = await this.productRepository.save(product);
+
+    for (const v of dto.variants) {
+      const variant = this.variantRepository.create({
+        productId: savedProduct.id,
+        sku: v.sku,
+        price: v.price,
+        stock: v.stock ?? 0,
+        imageUrl: v.imageUrl ?? null,
+      });
+      const savedVariant = await this.variantRepository.save(variant);
+      if (v.attributeValueIds?.length) {
+        for (const avId of v.attributeValueIds) {
+          await this.attributesService.findValueById(avId);
+          const vav = this.vavRepository.create({
+            productVariantId: savedVariant.id,
+            attributeValueId: avId,
+          });
+          await this.vavRepository.save(vav);
+        }
+      }
+    }
+
+    return this.findOne(savedProduct.id);
   }
 
   async findAll(activeOnly = false): Promise<Product[]> {
