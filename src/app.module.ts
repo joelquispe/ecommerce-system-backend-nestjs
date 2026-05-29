@@ -19,13 +19,16 @@ import { OrdersModule } from './modules/orders/orders.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { CouponsModule } from './modules/coupons/coupons.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
+import environments from './environments';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       load: [configuration],
-      envFilePath: '.env.dev',
+      envFilePath:
+        environments[process.env.NODE_ENV as keyof typeof environments] ||
+        '.env.dev',
     }),
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
